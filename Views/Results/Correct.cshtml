@@ -1,0 +1,48 @@
+@model CorrectResultViewModel
+@{
+    ViewData["Title"] = "Correct result";
+}
+
+<div class="page-header"><h1>Correct result #@Model.TestResultId</h1></div>
+
+<div class="panel" style="max-width:640px">
+    <p class="muted">Corrections create a new version — the original value is preserved in the audit trail. A reason is mandatory.</p>
+    <form asp-action="Correct" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="TestResultId" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="form-grid">
+            <div>
+                <label class="fld" asp-for="NumericValue"></label>
+                <input asp-for="NumericValue" type="number" step="any" />
+            </div>
+            <div>
+                <label class="fld" asp-for="TextValue"></label>
+                <input asp-for="TextValue" />
+            </div>
+            <div class="check-line">
+                <input asp-for="PassFailValue" />
+                <label asp-for="PassFailValue" class="fld" style="margin:0">Pass</label>
+            </div>
+            <div class="full">
+                <label class="fld" asp-for="Comments"></label>
+                <textarea asp-for="Comments"></textarea>
+            </div>
+            <div class="full">
+                <label class="fld" asp-for="Reason"></label>
+                <textarea asp-for="Reason" required></textarea>
+                <span asp-validation-for="Reason" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="mt">
+            <button type="submit" class="btn btn-primary">Save correction</button>
+            <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

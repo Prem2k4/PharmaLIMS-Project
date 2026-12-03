@@ -1,0 +1,147 @@
+@model SampleDetailsViewModel
+@{
+    var s = Model.Sample;
+    ViewData["Title"] = s.SampleNumber;
+}
+
+<div class="page-header">
+    <h1>@s.SampleNumber <span class="badge badge-@s.Status.ToString().ToLowerInvariant()">@s.Status</span></h1>
+    <div class="actions">
+        <a class="btn btn-secondary" asp-action="Index">Back to samples</a>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="panel">
+        <h2>Sample details</h2>
+        <table class="grid">
+            <tbody>
+                <tr><th style="width:140px">Product</th><td>@s.Product.Code — @s.Product.Name</td></tr>
+                <tr><th>Batch / Lot</th><td>@s.BatchNumber</td></tr>
+                <tr><th>Supplier</th><td>@s.Supplier</td></tr>
+                <tr><th>Sample type</th><td>@s.SampleType</td></tr>
+                <tr><th>Quantity</th><td>@s.Quantity @s.Unit</td></tr>
+                <tr><th>Received</th><td>@s.ReceivedDate.ToString("dd-MMM-yyyy HH:mm") by @s.ReceivedBy.FullName</td></tr>
+                <tr><th>Priority</th><td>@s.Priority</td></tr>
+                <tr><th>Due date</th><td>@s.DueDate?.ToString("dd-MMM-yyyy")</td></tr>
+                <tr><th>Status reason</th><td>@s.StatusReason</td></tr>
+                @if (!string.IsNullOrWhiteSpace(s.Product.StorageCondition))
+                {
+                    <tr><th>Storage</th><td>@s.Product.StorageCondition</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        <div class="panel">
+            <h2>Status actions</h2>
+            @if (s.Status == SampleStatus.Registered)
+            {
+                <form asp-action="Accept" method="post" style="display:inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@s.Id" />
+                    <button class="btn btn-success" type="submit">Accept sample</button>
+                </form>
+                <form asp-action="Reject" method="post" class="filters" style="margin-top:8px">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@s.Id" />
+                    <input type="text" name="reason" placeholder="Rejection reason (required)" required style="flex:1" />
+                    <button class="btn btn-danger" type="submit">Reject</button>
+                </form>
+            }
+            @if (s.Status == SampleStatus.Accepted)
+            {
+                <form asp-action="AssignTests" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@s.Id" />
+                    <button class="btn btn-primary" type="submit">Assign tests from specification</button>
+                </form>
+            }
+            @if (s.Status == SampleStatus.OnHold)
+            {
+                <form asp-action="Resume" method="post" class="filters">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@s.Id" />
+                    <input type="text" name="reason" placeholder="Resume reason" style="flex:1" />
+                    <button class="btn btn-primary" type="submit">Resume</button>
+                </form>
+            }
+            @if (s.Status is SampleStatus.Registered or SampleStatus.Accepted or SampleStatus.Allotted or SampleStatus.InTesting)
+            {
+                <form asp-action="Hold" method="post" class="filters" style="margin-top:8px">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@s.Id" />
+                    <input type="text" name="reason" placeholder="Hold reason" style="flex:1" />
+                    <button class="btn btn-secondary" type="submit">Place on hold</button>
+                </form>
+            }
+            @if (Model.HasOpenOos)
+            {
+                <p class="mt"><span class="badge badge-oos">Open OOS investigation</span></p>
+            }
+        </div>
+
+        <div class="panel">
+            <h2>Status history</h2>
+            <ul class="timeline">
+                @foreach (var h in s.StatusHistory.OrderByDescending(x => x.ChangedAt))
+                {
+                    <li>
+                        <strong>@h.FromStatus → @h.ToStatus</strong><br />
+                        <span class="muted small">@h.ChangedAt.ToString("dd-MMM-yyyy HH:mm") — @h.ChangedBy.FullName</span>
+                        @if (!string.IsNullOrWhiteSpace(h.Reason))
+                        {
+                            <div class="small">@h.Reason</div>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="panel flush">
+    <h2>Assigned tests</h2>
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Test</th><th>Analyst</th><th>Status</th><th>Result</th><th>Outcome</th><th>Reviews</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in s.Tests.OrderBy(x => x.TestMaster.Name))
+                {
+                    <tr>
+                        <td>
+                            @t.TestMaster.Name <span class="muted small">(@t.TestMaster.Code)</span><br />
+                            <span class="muted small">Spec: @(t.SpecificationLimit is null ? "—" : $"{t.SpecificationLimit.MinValue} – {t.SpecificationLimit.MaxValue} {t.SpecificationLimit.Unit ?? t.TestMaster.Unit}")</span>
+                        </td>
+                        <td>@(t.Analyst?.FullName ?? "—")</td>
+                        <td><span class="badge badge-@t.Status.ToString().ToLowerInvariant()">@t.Status</span></td>
+                        <td>
+                            @if (t.CurrentResult is not null)
+                            {
+                                @if (t.TestMaster.DataType == TestDataType.Numeric) { @t.CurrentResult.NumericValue }
+                                else if (t.TestMaster.DataType == TestDataType.PassFail) { @(t.CurrentResult.PassFailValue == true ? "Pass" : t.CurrentResult.PassFailValue == false ? "Fail" : "—") }
+                                else { @t.CurrentResult.TextValue }
+                            }
+                            else { <span class="muted">—</span> }
+                        </td>
+                        <td>
+                            @if (t.CurrentResult is not null)
+                            {
+                                <span class="badge badge-@t.CurrentResult.Outcome.ToString().ToLowerInvariant()">@t.CurrentResult.Outcome</span>
+                            }
+                            else { <span class="muted">—</span> }
+                        </td>
+                        <td>@t.Reviews.Count</td>
+                    </tr>
+                }
+                @if (s.Tests.Count == 0)
+                {
+                    <tr><td colspan="6" class="muted">No tests assigned yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

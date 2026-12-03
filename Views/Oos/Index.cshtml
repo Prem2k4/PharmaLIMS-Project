@@ -1,0 +1,49 @@
+@model OosIndexViewModel
+@{
+    ViewData["Title"] = "OOS investigations";
+}
+
+<div class="page-header"><h1>OOS investigations</h1></div>
+
+<div class="panel">
+    <form method="get" class="filters">
+        <div class="fld">
+            <label class="fld">Status</label>
+            <select name="status" data-autosubmit>
+                <option value="">All</option>
+                @foreach (OosStatus s in Enum.GetValues<OosStatus>())
+                {
+                    <option value="@s" selected="@(Model.StatusFilter == s)">@s</option>
+                }
+            </select>
+        </div>
+    </form>
+</div>
+
+<div class="panel flush">
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Sample</th><th>Product</th><th>Test</th><th>Status</th><th>Decision</th><th>Registered</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model.Items)
+                {
+                    <tr>
+                        <td><a asp-controller="Samples" asp-action="Details" asp-route-id="@o.SampleId">@o.Sample.SampleNumber</a></td>
+                        <td>@o.Sample.Product.Name</td>
+                        <td>@(o.SampleTest?.TestMaster.Name ?? o.TestResult?.SampleTest.TestMaster.Name)</td>
+                        <td><span class="badge badge-@o.Status.ToString().ToLowerInvariant()">@o.Status</span></td>
+                        <td><span class="badge badge-@o.QualityDecision.ToString().ToLowerInvariant()">@o.QualityDecision</span></td>
+                        <td>@o.RegisteredAt.ToString("dd-MMM-yyyy")</td>
+                        <td><a class="btn btn-sm btn-secondary" asp-action="Details" asp-route-id="@o.Id">Open</a></td>
+                    </tr>
+                }
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td colspan="7" class="muted">No OOS investigations.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

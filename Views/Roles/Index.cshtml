@@ -1,0 +1,33 @@
+@model IEnumerable<Role>
+@{
+    ViewData["Title"] = "Roles";
+}
+
+<div class="page-header">
+    <h1>Roles</h1>
+    <div class="actions">
+        <a class="btn btn-primary" asp-action="Create">New role</a>
+    </div>
+</div>
+
+<div class="panel flush">
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Name</th><th>Description</th><th>Type</th><th>Permissions</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Name</td>
+                        <td>@r.Description</td>
+                        <td>@(r.IsSystem ? "System" : "Custom")</td>
+                        <td>@r.RolePermissions.Count</td>
+                        <td><a class="btn btn-sm btn-secondary" asp-action="Edit" asp-route-id="@r.Id">Permissions</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

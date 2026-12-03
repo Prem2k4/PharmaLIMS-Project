@@ -1,0 +1,42 @@
+@model IEnumerable<User>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="page-header">
+    <h1>Users</h1>
+    <div class="actions">
+        <a class="btn btn-primary" asp-action="Create">New user</a>
+    </div>
+</div>
+
+<div class="panel flush">
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>@u.FullName</td>
+                        <td>@u.Email</td>
+                        <td>@u.Role.Name</td>
+                        <td>@(u.IsActive ? "Active" : "Inactive")@(u.IsLockedOut ? " (locked)" : "")</td>
+                        <td>@u.LastLoginAt?.ToString("dd-MMM-yyyy HH:mm")</td>
+                        <td>
+                            <a class="btn btn-sm btn-secondary" asp-action="Edit" asp-route-id="@u.Id">Edit</a>
+                            <form asp-action="ToggleActive" method="post" style="display:inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <input type="hidden" name="isActive" value="@(!u.IsActive)" />
+                                <button class="btn btn-sm btn-secondary" type="submit">@(u.IsActive ? "Deactivate" : "Activate")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

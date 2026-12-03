@@ -1,0 +1,67 @@
+@model ChangePasswordViewModel
+@{
+    ViewData["Title"] = "Profile";
+    var user = (User)ViewBag.User;
+}
+
+<div class="page-header"><h1>Profile</h1></div>
+
+<div class="two-col">
+    <div class="panel">
+        <h2>Account</h2>
+        <table class="grid">
+            <tbody>
+                <tr><th style="width:140px">Name</th><td>@user.FullName</td></tr>
+                <tr><th>Email</th><td>@user.Email</td></tr>
+                <tr><th>Role</th><td>@user.Role.Name</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Edit profile</h3>
+        <form asp-action="UpdateProfile" method="post">
+            @Html.AntiForgeryToken()
+            <div class="fld" style="max-width:360px">
+                <label class="fld">Full name</label>
+                <input type="text" name="fullName" value="@user.FullName" required />
+            </div>
+            <div class="fld" style="max-width:360px">
+                <label class="fld">Email</label>
+                <input type="email" name="email" value="@user.Email" required />
+            </div>
+            <div class="mt">
+                <button class="btn btn-primary" type="submit">Save profile</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Change password</h2>
+        <form asp-action="ChangePassword" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="fld" style="max-width:360px">
+                <label class="fld" asp-for="CurrentPassword"></label>
+                <input asp-for="CurrentPassword" type="password" autocomplete="current-password" />
+                <span asp-validation-for="CurrentPassword" class="field-error"></span>
+            </div>
+            <div class="fld" style="max-width:360px">
+                <label class="fld" asp-for="NewPassword"></label>
+                <input asp-for="NewPassword" type="password" autocomplete="new-password" />
+                <span asp-validation-for="NewPassword" class="field-error"></span>
+            </div>
+            <div class="fld" style="max-width:360px">
+                <label class="fld" asp-for="ConfirmPassword"></label>
+                <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+            </div>
+            <div class="mt">
+                <button class="btn btn-primary" type="submit">Change password</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

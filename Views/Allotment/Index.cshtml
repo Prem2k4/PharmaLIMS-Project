@@ -1,0 +1,63 @@
+@model AllotmentIndexViewModel
+@{
+    ViewData["Title"] = "Allotment";
+}
+
+<div class="page-header"><h1>Allotment &amp; Workload</h1></div>
+
+<div class="two-col">
+    <div class="panel flush">
+        <h2>Analyst workload</h2>
+        <div class="table-wrap">
+            <table class="grid">
+                <thead>
+                    <tr><th>Analyst</th><th class="num">Pending</th><th class="num">Assigned</th><th class="num">In progress</th><th class="num">Completed</th><th class="num">Open total</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var w in Model.Workload)
+                    {
+                        <tr>
+                            <td>@w.AnalystName</td>
+                            <td class="num">@w.PendingCount</td>
+                            <td class="num">@w.AssignedCount</td>
+                            <td class="num">@w.InProgressCount</td>
+                            <td class="num">@w.CompletedCount</td>
+                            <td class="num"><strong>@w.TotalOpen</strong></td>
+                        </tr>
+                    }
+                    @if (Model.Workload.Count == 0)
+                    {
+                        <tr><td colspan="6" class="muted">No analysts found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel flush">
+        <h2>Tests awaiting allotment</h2>
+        <div class="table-wrap">
+            <table class="grid">
+                <thead>
+                    <tr><th>Sample</th><th>Test</th><th>Analyst</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.PendingTests)
+                    {
+                        <tr>
+                            <td><a asp-controller="Samples" asp-action="Details" asp-route-id="@t.SampleId">@t.Sample.SampleNumber</a></td>
+                            <td>@t.TestMaster.Name</td>
+                            <td>@(t.Analyst?.FullName ?? "—")</td>
+                            <td><span class="badge badge-@t.Status.ToString().ToLowerInvariant()">@t.Status</span></td>
+                            <td><a class="btn btn-sm btn-primary" asp-action="Assign" asp-route-id="@t.Id">Assign</a></td>
+                        </tr>
+                    }
+                    @if (Model.PendingTests.Count == 0)
+                    {
+                        <tr><td colspan="5" class="muted">Nothing pending.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

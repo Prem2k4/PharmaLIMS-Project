@@ -1,0 +1,132 @@
+@model ResultEntryViewModel
+@{
+    ViewData["Title"] = "Enter result";
+}
+
+<div class="page-header"><h1>Enter result</h1></div>
+
+<div class="two-col">
+    <div class="panel">
+        <h2>Test context</h2>
+        <table class="grid">
+            <tbody>
+                <tr><th style="width:140px">Sample</th><td>@Model.SampleNumber — @Model.ProductName (@Model.BatchNumber)</td></tr>
+                <tr><th>Test</th><td>@Model.TestName (@Model.DataType)</td></tr>
+                <tr><th>Specification</th><td>@(Model.Specification ?? "—") @(Model.Unit)</td></tr>
+                <tr><th>Status</th><td><span class="badge badge-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <h2>Current result</h2>
+        @if (Model.CurrentResult is null)
+        {
+            <p class="muted">No result entered yet.</p>
+        }
+        else
+        {
+            <div class="result-hero">
+                <div class="box">
+                    <div class="lbl">Value</div>
+                    <div class="val">
+                        @if (Model.DataType == TestDataType.Numeric) { @Model.CurrentResult.NumericValue }
+                        else if (Model.DataType == TestDataType.PassFail) { @(Model.CurrentResult.PassFailValue == true ? "Pass" : Model.CurrentResult.PassFailValue == false ? "Fail" : "—") }
+                        else { @Model.CurrentResult.TextValue }
+                        @Model.Unit
+                    </div>
+                </div>
+                <div class="box">
+                    <div class="lbl">Outcome</div>
+                    <div class="val"><span class="badge badge-@Model.CurrentResult.Outcome.ToString().ToLowerInvariant()">@Model.CurrentResult.Outcome</span></div>
+                </div>
+            </div>
+            <p class="small muted mt">Entered @Model.CurrentResult.EnteredAt.ToString("dd-MMM-yyyy HH:mm") by @Model.CurrentResult.EnteredBy.FullName</p>
+            @if (Model.CurrentResult.Comments is not null)
+            {
+                <p class="small">@Model.CurrentResult.Comments</p>
+            }
+        }
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Result entry</h2>
+    <form asp-action="Entry" asp-route-id="@Model.SampleTestId" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="form-grid">
+            @if (Model.DataType == TestDataType.Numeric)
+            {
+                <div>
+                    <label class="fld" asp-for="NumericValue"></label>
+                    <input asp-for="NumericValue" type="number" step="any" />
+                    <span asp-validation-for="NumericValue" class="field-error"></span>
+                </div>
+            }
+            else if (Model.DataType == TestDataType.Text)
+            {
+                <div class="full">
+                    <label class="fld" asp-for="TextValue"></label>
+                    <input asp-for="TextValue" />
+                    <span asp-validation-for="TextValue" class="field-error"></span>
+                </div>
+            }
+            else
+            {
+                <div class="check-line">
+                    <input asp-for="PassFailValue" />
+                    <label asp-for="PassFailValue" class="fld" style="margin:0">Pass</label>
+                </div>
+                <div class="muted small" style="align-self:end">Uncheck for Fail</div>
+            }
+            <div class="full">
+                <label class="fld" asp-for="Comments"></label>
+                <textarea asp-for="Comments"></textarea>
+                <span asp-validation-for="Comments" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="mt">
+            <button type="submit" class="btn btn-primary">Save result</button>
+            <a class="btn btn-secondary" asp-action="Index">Back to queue</a>
+        </div>
+        <p class="small muted mt">Results are compared automatically against the specification. Out-of-specification results are flagged OOS.</p>
+    </form>
+</div>
+
+@if (Model.Versions.Count > 0)
+{
+    <div class="panel flush">
+        <h2>Version history</h2>
+        <div class="table-wrap">
+            <table class="grid">
+                <thead>
+                    <tr><th>Ver</th><th>Value</th><th>Outcome</th><th>Reason</th><th>By</th><th>When</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model.Versions.OrderByDescending(x => x.VersionNumber))
+                    {
+                        <tr>
+                            <td>v@(v.VersionNumber)</td>
+                            <td>
+                                @if (Model.DataType == TestDataType.Numeric) { @v.NumericValue }
+                                else if (Model.DataType == TestDataType.PassFail) { @(v.PassFailValue == true ? "Pass" : v.PassFailValue == false ? "Fail" : "—") }
+                                else { @v.TextValue }
+                            </td>
+                            <td><span class="badge badge-@v.Outcome.ToString().ToLowerInvariant()">@v.Outcome</span></td>
+                            <td>@v.Reason</td>
+                            <td>@v.ChangedBy.FullName</td>
+                            <td>@v.ChangedAt.ToString("dd-MMM-yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

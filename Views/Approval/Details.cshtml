@@ -1,0 +1,136 @@
+@model ApprovalViewModel
+@{
+    ViewData["Title"] = "Approve sample";
+    var s = Model.Sample;
+}
+
+<div class="page-header">
+    <h1>Approve sample — @(s?.SampleNumber)</h1>
+    <div class="actions">
+        <a class="btn btn-secondary" asp-action="Index">Back to queue</a>
+    </div>
+</div>
+
+@if (s is not null)
+{
+    <div class="two-col">
+        <div class="panel">
+            <h2>Sample</h2>
+            <table class="grid">
+                <tbody>
+                    <tr><th style="width:140px">Product</th><td>@s.Product.Code — @s.Product.Name</td></tr>
+                    <tr><th>Batch / Lot</th><td>@s.BatchNumber</td></tr>
+                    <tr><th>Received</th><td>@s.ReceivedDate.ToString("dd-MMM-yyyy")</td></tr>
+                    <tr><th>Status</th><td><span class="badge badge-@s.Status.ToString().ToLowerInvariant()">@s.Status</span></td></tr>
+                </tbody>
+            </table>
+
+            <h3>Tests &amp; results</h3>
+            <div class="table-wrap">
+                <table class="grid">
+                    <thead>
+                        <tr><th>Test</th><th>Analyst</th><th>Specification</th><th>Result</th><th>Outcome</th><th>Reviews</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in s.Tests.OrderBy(x => x.TestMaster.Name))
+                        {
+                            var r = t.CurrentResult;
+                            <tr>
+                                <td>@t.TestMaster.Name</td>
+                                <td>@(t.Analyst?.FullName ?? "—")</td>
+                                <td class="small">
+                                    @if (t.SpecificationLimit is not null)
+                                    {
+                                        @if (t.TestMaster.DataType == TestDataType.Numeric)
+                                        {
+                                            <text>Min @t.SpecificationLimit.MinValue / Max @t.SpecificationLimit.MaxValue @(t.SpecificationLimit.Unit ?? t.TestMaster.Unit)</text>
+                                        }
+                                        else
+                                        {
+                                            <text>@t.SpecificationLimit.AcceptanceText</text>
+                                        }
+                                    }
+                                    else { <text>—</text> }
+                                </td>
+                                <td>
+                                    @if (r is not null)
+                                    {
+                                        @if (t.TestMaster.DataType == TestDataType.Numeric) { @r.NumericValue }
+                                        else if (t.TestMaster.DataType == TestDataType.PassFail) { @(r.PassFailValue == true ? "Pass" : r.PassFailValue == false ? "Fail" : "—") }
+                                        else { @r.TextValue }
+                                    }
+                                    else { <span class="muted">—</span> }
+                                </td>
+                                <td>
+                                    @if (r is not null)
+                                    {
+                                        <span class="badge badge-@r.Outcome.ToString().ToLowerInvariant()">@r.Outcome</span>
+                                    }
+                                    else { <span class="muted">—</span> }
+                                </td>
+                                <td class="small">
+                                    @foreach (var rv in t.Reviews.OrderByDescending(x => x.ReviewedAt))
+                                    {
+                                        <div>@rv.Action — @rv.Reviewer.FullName (@rv.ReviewedAt.ToString("dd-MMM"))</div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <div class="panel">
+                <h2>Quality decision</h2>
+                <form asp-action="Decide" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="SampleId" />
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                    <div class="fld" style="max-width:280px">
+                        <label class="fld" asp-for="Decision"></label>
+                        <select asp-for="Decision">
+                            @foreach (ApprovalDecision d in Enum.GetValues<ApprovalDecision>())
+                            {
+                                <option value="@d">@d</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Decision" class="field-error"></span>
+                    </div>
+
+                    <div style="margin:12px 0">
+                        <label class="fld" asp-for="Comment"></label>
+                        <textarea asp-for="Comment"></textarea>
+                        <span asp-validation-for="Comment" class="field-error"></span>
+                    </div>
+
+                    <div style="max-width:280px">
+                        <label class="fld" asp-for="Password"></label>
+                        <input asp-for="Password" type="password" autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="field-error"></span>
+                        <p class="small muted">Re-enter your password to apply your electronic signature.</p>
+                    </div>
+
+                    <div class="mt">
+                        <button type="submit" class="btn btn-primary">Record decision</button>
+                    </div>
+                </form>
+            </div>
+
+            @if (s.Status == SampleStatus.Approved)
+            {
+                <div class="panel">
+                    <h2>Certificate of Analysis</h2>
+                    <a class="btn btn-success" asp-action="GenerateCoa" asp-route-id="@s.Id" data-confirm="Issue COA PDF for this sample?">Generate COA (PDF)</a>
+                    <a class="btn btn-secondary" asp-action="ViewCoa" asp-route-id="@s.Id" target="_blank">View COA</a>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

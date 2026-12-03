@@ -1,0 +1,48 @@
+@model AssignTestViewModel
+@{
+    ViewData["Title"] = "Assign test";
+    var t = Model.Test;
+}
+
+<div class="page-header"><h1>Assign test</h1></div>
+
+<div class="panel" style="max-width:640px">
+    @if (t is not null)
+    {
+        <table class="grid" style="margin-bottom:16px">
+            <tbody>
+                <tr><th style="width:140px">Sample</th><td>@t.Sample.SampleNumber — @t.Sample.Product.Name (@t.Sample.BatchNumber)</td></tr>
+                <tr><th>Test</th><td>@t.TestMaster.Name (@t.TestMaster.Code)</td></tr>
+                <tr><th>Current analyst</th><td>@(t.Analyst?.FullName ?? "Unassigned")</td></tr>
+                <tr><th>Status</th><td>@t.Status</td></tr>
+            </tbody>
+        </table>
+    }
+
+    <form asp-action="Assign" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="SampleTestId" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="fld" style="max-width:360px">
+            <label class="fld" asp-for="AnalystId"></label>
+            <select asp-for="AnalystId">
+                <option value="">— Select analyst —</option>
+                @foreach (var a in Model.Analysts)
+                {
+                    <option value="@a.Id">@a.FullName (@a.Email)</option>
+                }
+            </select>
+            <span asp-validation-for="AnalystId" class="field-error"></span>
+        </div>
+
+        <div class="mt">
+            <button type="submit" class="btn btn-primary">Assign</button>
+            <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

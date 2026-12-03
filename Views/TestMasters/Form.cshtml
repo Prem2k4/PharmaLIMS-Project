@@ -1,0 +1,61 @@
+@model TestMasterFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit test" : "New test";
+}
+
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+
+<div class="panel" style="max-width:820px">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : null)" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="form-grid">
+            <div>
+                <label class="fld" asp-for="Code"></label>
+                <input asp-for="Code" />
+                <span asp-validation-for="Code" class="field-error"></span>
+            </div>
+            <div>
+                <label class="fld" asp-for="DataType"></label>
+                <select asp-for="DataType">
+                    @foreach (TestDataType t in Enum.GetValues<TestDataType>())
+                    {
+                        <option value="@t">@t</option>
+                    }
+                </select>
+                <span asp-validation-for="DataType" class="field-error"></span>
+            </div>
+            <div class="full">
+                <label class="fld" asp-for="Name"></label>
+                <input asp-for="Name" />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+            <div>
+                <label class="fld" asp-for="StpReference"></label>
+                <input asp-for="StpReference" />
+                <span asp-validation-for="StpReference" class="field-error"></span>
+            </div>
+            <div>
+                <label class="fld" asp-for="Unit"></label>
+                <input asp-for="Unit" placeholder="e.g. %, mg, pH" />
+                <span asp-validation-for="Unit" class="field-error"></span>
+            </div>
+            <div class="check-line">
+                <input asp-for="IsActive" />
+                <label asp-for="IsActive" class="fld" style="margin:0">Active</label>
+            </div>
+        </div>
+
+        <div class="mt">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

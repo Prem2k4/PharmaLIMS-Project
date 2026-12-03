@@ -1,0 +1,142 @@
+@model OosStageViewModel
+@{
+    var oos = (OosInvestigation)ViewBag.Oos;
+    ViewData["Title"] = $"OOS — {oos.Sample.SampleNumber}";
+}
+
+<div class="page-header">
+    <h1>OOS investigation <span class="muted">#@oos.Id</span></h1>
+    <div class="actions">
+        <a class="btn btn-secondary" asp-action="Index">Back</a>
+        <a class="btn btn-secondary" asp-controller="Samples" asp-action="Details" asp-route-id="@oos.SampleId">Sample</a>
+    </div>
+</div>
+
+<div class="two-col">
+    <div>
+        <div class="panel">
+            <h2>Investigation</h2>
+            <table class="grid">
+                <tbody>
+                    <tr><th style="width:150px">Sample</th><td>@oos.Sample.SampleNumber — @oos.Sample.Product.Name (@oos.Sample.BatchNumber)</td></tr>
+                    <tr><th>Test</th><td>@(oos.SampleTest?.TestMaster.Name ?? "—")</td></tr>
+                    <tr><th>Status</th><td><span class="badge badge-@oos.Status.ToString().ToLowerInvariant()">@oos.Status</span></td></tr>
+                    <tr><th>Quality decision</th><td><span class="badge badge-@oos.QualityDecision.ToString().ToLowerInvariant()">@oos.QualityDecision</span></td></tr>
+                    <tr><th>Registered</th><td>@oos.RegisteredAt.ToString("dd-MMM-yyyy HH:mm") by @oos.RegisteredBy.FullName</td></tr>
+                    @if (oos.PhaseICompletedAt is not null)
+                    {
+                        <tr><th>Phase I done</th><td>@oos.PhaseICompletedAt.Value.ToString("dd-MMM-yyyy HH:mm") by @oos.PhaseICompletedBy?.FullName</td></tr>
+                    }
+                    @if (oos.SupervisorReviewedAt is not null)
+                    {
+                        <tr><th>Supervisor</th><td>@oos.SupervisorReviewedAt.Value.ToString("dd-MMM-yyyy HH:mm") by @oos.SupervisorReviewedBy?.FullName</td></tr>
+                    }
+                    @if (oos.ConcludedAt is not null)
+                    {
+                        <tr><th>Conclusion</th><td>@oos.ConcludedAt.Value.ToString("dd-MMM-yyyy HH:mm") by @oos.ConcludedBy?.FullName</td></tr>
+                    }
+                    @if (oos.QaApprovedAt is not null)
+                    {
+                        <tr><th>QA approved</th><td>@oos.QaApprovedAt.Value.ToString("dd-MMM-yyyy HH:mm") by @oos.QaApprovedBy?.FullName</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2>Recorded findings</h2>
+            <p><strong>Phase I:</strong> @oos.PhaseIFindings</p>
+            <p><strong>Supervisor:</strong> @oos.SupervisorFindings</p>
+            <p><strong>Conclusion:</strong> @oos.Conclusion</p>
+            @if (!string.IsNullOrWhiteSpace(oos.QualityDecisionReason))
+            {
+                <p><strong>Decision reason:</strong> @oos.QualityDecisionReason</p>
+            }
+        </div>
+    </div>
+
+    <div>
+        @if (oos.Status == OosStatus.Registered)
+        {
+            <div class="panel">
+                <h2>Start Phase I</h2>
+                <form asp-action="StartPhaseI" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@oos.Id" />
+                    <button class="btn btn-primary" type="submit">Start Phase I investigation</button>
+                </form>
+            </div>
+        }
+
+        @if (oos.Status == OosStatus.PhaseIInvestigation)
+        {
+            <div class="panel">
+                <h2>Complete Phase I</h2>
+                <form asp-action="CompletePhaseI" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@oos.Id" />
+                    <label class="fld">Phase I findings</label>
+                    <textarea name="findings" required>@Model.Findings</textarea>
+                    <div class="mt"><button class="btn btn-primary" type="submit">Record findings</button></div>
+                </form>
+            </div>
+        }
+
+        @if (oos.Status == OosStatus.SupervisorReview)
+        {
+            <div class="panel">
+                <h2>Supervisor review</h2>
+                <form asp-action="Supervisor" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@oos.Id" />
+                    <label class="fld">Supervisor findings</label>
+                    <textarea name="findings" required>@Model.Findings</textarea>
+                    <div class="mt"><button class="btn btn-primary" type="submit">Record supervisor findings</button></div>
+                </form>
+            </div>
+        }
+
+        @if (oos.Status == OosStatus.Conclusion)
+        {
+            <div class="panel">
+                <h2>Conclusion</h2>
+                <form asp-action="Conclusion" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@oos.Id" />
+                    <label class="fld">Conclusion</label>
+                    <textarea name="conclusion" required>@Model.Conclusion</textarea>
+                    <div class="mt"><button class="btn btn-primary" type="submit">Record conclusion</button></div>
+                </form>
+            </div>
+        }
+
+        @if (oos.Status == OosStatus.QaApproval)
+        {
+            <div class="panel">
+                <h2>QA approval</h2>
+                <form asp-action="QaApprove" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@oos.Id" />
+                    <div class="fld" style="max-width:280px">
+                        <label class="fld">Quality decision</label>
+                        <select name="decision">
+                            @foreach (OosQualityDecision d in Enum.GetValues<OosQualityDecision>().Where(x => x != OosQualityDecision.Pending))
+                            {
+                                <option value="@d" selected="@(Model.Decision == d)">@d</option>
+                            }
+                        </select>
+                    </div>
+                    <div style="margin:10px 0">
+                        <label class="fld">Decision reason</label>
+                        <textarea name="reason" required>@Model.Reason</textarea>
+                    </div>
+                    <div style="max-width:280px">
+                        <label class="fld">Password (electronic signature)</label>
+                        <input type="password" name="password" required autocomplete="current-password" />
+                    </div>
+                    <div class="mt"><button class="btn btn-primary" type="submit">Close investigation</button></div>
+                </form>
+            </div>
+        }
+    </div>
+</div>

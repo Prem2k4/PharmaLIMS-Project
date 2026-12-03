@@ -1,0 +1,62 @@
+﻿@using PharmaLIMS.ViewModels
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PharmaLIMS</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="app-shell">
+            <aside class="sidebar">
+                <div class="brand">PharmaLIMS</div>
+                <nav>
+                    <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                    <a asp-controller="Samples" asp-action="Index">Samples</a>
+                    <a asp-controller="Allotment" asp-action="Index">Allotment</a>
+                    <a asp-controller="Results" asp-action="Index">My Results</a>
+                    <a asp-controller="Review" asp-action="Index">Review</a>
+                    <a asp-controller="Approval" asp-action="Index">Approval / COA</a>
+                    <a asp-controller="Oos" asp-action="Index">OOS</a>
+                    <div class="nav-group">Master Data</div>
+                    <a asp-controller="Products" asp-action="Index">Products</a>
+                    <a asp-controller="TestMasters" asp-action="Index">Tests</a>
+                    <a asp-controller="Specifications" asp-action="Index">Specifications</a>
+                    <div class="nav-group">Reports &amp; Admin</div>
+                    <a asp-controller="Reports" asp-action="Index">Reports</a>
+                    <a asp-controller="AuditTrail" asp-action="Index">Audit Trail</a>
+                    <a asp-controller="Users" asp-action="Index">Users</a>
+                    <a asp-controller="Roles" asp-action="Index">Roles</a>
+                    <a asp-controller="Profile" asp-action="Index">Profile</a>
+                </nav>
+                <div class="sidebar-footer">
+                    <span class="user-name">@User.Identity?.Name</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="link-btn">Sign out</button>
+                    </form>
+                </div>
+            </aside>
+            <main class="content">
+                @await Html.PartialAsync("_Notification")
+                @RenderBody()
+            </main>
+        </div>
+    }
+    else
+    {
+        <main class="public-page">
+            @RenderBody()
+        </main>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

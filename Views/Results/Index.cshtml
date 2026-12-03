@@ -1,0 +1,34 @@
+@model ResultQueueViewModel
+@{
+    ViewData["Title"] = "My results";
+}
+
+<div class="page-header"><h1>My result queue</h1></div>
+
+<div class="panel flush">
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Sample</th><th>Product</th><th>Batch</th><th>Test</th><th>Due</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.Items)
+                {
+                    <tr>
+                        <td><a asp-controller="Samples" asp-action="Details" asp-route-id="@t.SampleId">@t.Sample.SampleNumber</a></td>
+                        <td>@t.Sample.Product.Name</td>
+                        <td>@t.Sample.BatchNumber</td>
+                        <td>@t.TestMaster.Name</td>
+                        <td>@t.DueDate?.ToString("dd-MMM-yyyy")</td>
+                        <td><span class="badge badge-@t.Status.ToString().ToLowerInvariant()">@t.Status</span></td>
+                        <td><a class="btn btn-sm btn-primary" asp-action="Entry" asp-route-id="@t.Id">Enter result</a></td>
+                    </tr>
+                }
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td colspan="7" class="muted">No tests assigned to you.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

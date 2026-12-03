@@ -1,0 +1,12 @@
+@model UserFormViewModel
+@{
+    ViewData["Title"] = "New user";
+}
+
+<div class="page-header"><h1>New user</h1></div>
+
+<partial name="_UserForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

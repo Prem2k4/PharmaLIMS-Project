@@ -1,0 +1,49 @@
+@model SpecificationLimitsFormViewModel
+@{
+    ViewData["Title"] = "Edit specification limits";
+}
+
+<div class="page-header"><h1>Edit limits — Specification #@Model.SpecificationId</h1></div>
+
+<div class="panel">
+    <p class="muted">Only rows with at least one value (min, max or acceptance text) are saved. Approved versions are immutable — edit a Draft version only.</p>
+    <form asp-action="SaveLimits" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="SpecificationId" />
+
+        <div class="table-wrap">
+            <table class="grid">
+                <thead>
+                    <tr>
+                        <th>Test</th><th>Type</th>
+                        <th class="num">Min</th><th class="num">Max</th>
+                        <th>Acceptance text</th><th>Unit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Rows.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                @Model.Rows[i].TestName
+                                <input type="hidden" asp-for="Rows[i].TestMasterId" />
+                                <input type="hidden" asp-for="Rows[i].TestName" />
+                                <input type="hidden" asp-for="Rows[i].DataType" />
+                            </td>
+                            <td>@Model.Rows[i].DataType</td>
+                            <td class="num"><input asp-for="Rows[i].MinValue" type="number" step="any" style="width:110px;text-align:right" /></td>
+                            <td class="num"><input asp-for="Rows[i].MaxValue" type="number" step="any" style="width:110px;text-align:right" /></td>
+                            <td><input asp-for="Rows[i].AcceptanceText" style="min-width:180px" /></td>
+                            <td><input asp-for="Rows[i].Unit" style="width:80px" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt">
+            <button type="submit" class="btn btn-primary">Save limits</button>
+            <a class="btn btn-secondary" asp-action="Details" asp-route-id="@Model.SpecificationId">Cancel</a>
+        </div>
+    </form>
+</div>

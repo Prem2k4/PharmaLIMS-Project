@@ -1,0 +1,36 @@
+@model ApprovalQueueViewModel
+@{
+    ViewData["Title"] = "Approval";
+}
+
+<div class="page-header"><h1>Approval queue</h1></div>
+
+<div class="panel flush">
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Sample</th><th>Product</th><th>Batch</th><th>Tests</th><th>Received</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Items)
+                {
+                    <tr>
+                        <td>@s.SampleNumber</td>
+                        <td>@s.Product.Name</td>
+                        <td>@s.BatchNumber</td>
+                        <td>@s.Tests.Count</td>
+                        <td>@s.ReceivedDate.ToString("dd-MMM-yyyy")</td>
+                        <td>
+                            <a class="btn btn-sm btn-primary" asp-action="Details" asp-route-id="@s.Id">Review &amp; decide</a>
+                            <a class="btn btn-sm btn-secondary" asp-controller="Samples" asp-action="Details" asp-route-id="@s.Id">Sample</a>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td colspan="6" class="muted">No samples awaiting approval.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

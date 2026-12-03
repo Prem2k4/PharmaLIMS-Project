@@ -1,0 +1,12 @@
+@model RoleEditViewModel
+@{
+    ViewData["Title"] = "Edit role";
+}
+
+<div class="page-header"><h1>Edit role — @Model.Name</h1></div>
+
+<partial name="_RoleForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,39 @@
+@model ReviewQueueViewModel
+@{
+    ViewData["Title"] = "Review queue";
+}
+
+<div class="page-header"><h1>Review queue</h1></div>
+
+<div class="panel flush">
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Sample</th><th>Product</th><th>Test</th><th>Analyst</th><th>Outcome</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.Items)
+                {
+                    <tr>
+                        <td><a asp-controller="Samples" asp-action="Details" asp-route-id="@t.SampleId">@t.Sample.SampleNumber</a></td>
+                        <td>@t.Sample.Product.Name</td>
+                        <td>@t.TestMaster.Name</td>
+                        <td>@(t.Analyst?.FullName ?? "—")</td>
+                        <td>
+                            @if (t.CurrentResult is not null)
+                            {
+                                <span class="badge badge-@t.CurrentResult.Outcome.ToString().ToLowerInvariant()">@t.CurrentResult.Outcome</span>
+                            }
+                            else { <span class="muted">—</span> }
+                        </td>
+                        <td><a class="btn btn-sm btn-primary" asp-action="Review" asp-route-id="@t.Id">Review</a></td>
+                    </tr>
+                }
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td colspan="6" class="muted">Nothing awaiting review.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

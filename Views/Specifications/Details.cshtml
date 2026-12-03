@@ -1,0 +1,63 @@
+@model SpecificationDetailsViewModel
+@{
+    var spec = Model.Specification;
+    ViewData["Title"] = $"Specification — {spec.Product.Name} v{spec.Version}";
+}
+
+<div class="page-header">
+    <h1>@spec.Product.Code — @spec.Product.Name <span class="muted">v@(spec.Version)</span></h1>
+    <div class="actions">
+        @if (spec.Status == SpecificationStatus.Draft)
+        {
+            <a class="btn btn-primary" asp-action="EditLimits" asp-route-id="@spec.Id">Edit limits</a>
+            <form asp-action="Activate" method="post" style="display:flex;gap:6px" data-confirm="Activate this specification version?">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@spec.Id" />
+                <input type="text" name="reason" placeholder="Activation reason" required style="width:200px" />
+                <button class="btn btn-success" type="submit">Activate</button>
+            </form>
+        }
+        <a class="btn btn-secondary" asp-action="Index">Back</a>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="result-hero">
+        <div class="box"><div class="lbl">Status</div><div class="val"><span class="badge badge-@spec.Status.ToString().ToLowerInvariant()">@spec.Status</span></div></div>
+        <div class="box"><div class="lbl">Version</div><div class="val">v@(spec.Version)</div></div>
+        <div class="box"><div class="lbl">Effective date</div><div class="val">@spec.EffectiveDate?.ToString("dd-MMM-yyyy")</div></div>
+        <div class="box"><div class="lbl">Approved at</div><div class="val">@spec.ApprovedAt?.ToString("dd-MMM-yyyy HH:mm")</div></div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(spec.ChangeReason))
+    {
+        <p class="mt"><strong>Change reason:</strong> @spec.ChangeReason</p>
+    }
+</div>
+
+<div class="panel flush">
+    <h2>Limits</h2>
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Test</th><th>Data type</th><th class="num">Min</th><th class="num">Max</th><th>Acceptance text</th><th>Unit</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var l in spec.Limits.OrderBy(x => x.TestMaster.Name))
+                {
+                    <tr>
+                        <td>@l.TestMaster.Name <span class="muted small">(@l.TestMaster.Code)</span></td>
+                        <td>@l.TestMaster.DataType</td>
+                        <td class="num">@l.MinValue</td>
+                        <td class="num">@l.MaxValue</td>
+                        <td>@l.AcceptanceText</td>
+                        <td>@(l.Unit ?? l.TestMaster.Unit)</td>
+                    </tr>
+                }
+                @if (spec.Limits.Count == 0)
+                {
+                    <tr><td colspan="6" class="muted">No limits defined.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

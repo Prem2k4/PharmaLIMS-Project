@@ -1,0 +1,84 @@
+@using PharmaLIMS.Services
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var maxStatus = Model.StatusCounts.Count > 0 ? Model.StatusCounts.Max(s => s.Count) : 1;
+    var maxType = Model.ProductTypeCounts.Count > 0 ? Model.ProductTypeCounts.Max(p => p.Count) : 1;
+}
+
+<div class="page-header"><h1>Dashboard</h1></div>
+
+<div class="kpi-row">
+    <div class="kpi"><div class="num">@Model.Kpis.ReceivedToday</div><div class="lbl">Received today</div></div>
+    <div class="kpi"><div class="num">@Model.Kpis.InTesting</div><div class="lbl">In testing</div></div>
+    <div class="kpi warn"><div class="num">@Model.Kpis.UnderReview</div><div class="lbl">Under review</div></div>
+    <div class="kpi warn"><div class="num">@Model.Kpis.Overdue</div><div class="lbl">Overdue</div></div>
+    <div class="kpi error"><div class="num">@Model.Kpis.OpenOos</div><div class="lbl">Open OOS</div></div>
+</div>
+
+<div class="chart-row">
+    <div class="panel">
+        <h2>Samples by status</h2>
+        @if (Model.StatusCounts.Count == 0)
+        {
+            <p class="muted">No samples yet.</p>
+        }
+        else
+        {
+            foreach (var s in Model.StatusCounts)
+            {
+                <div class="bar-item">
+                    <span class="lbl">@s.Status</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:@((int)Math.Round(100.0 * s.Count / maxStatus))%"></div></div>
+                    <span class="val">@s.Count</span>
+                </div>
+            }
+        }
+    </div>
+    <div class="panel">
+        <h2>Samples by product type</h2>
+        @if (Model.ProductTypeCounts.Count == 0)
+        {
+            <p class="muted">No samples yet.</p>
+        }
+        else
+        {
+            foreach (var p in Model.ProductTypeCounts)
+            {
+                <div class="bar-item">
+                    <span class="lbl">@p.ProductType</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:@((int)Math.Round(100.0 * p.Count / maxType))%"></div></div>
+                    <span class="val">@p.Count</span>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<div class="panel flush">
+    <h2>Urgent samples</h2>
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Sample</th><th>Product</th><th>Batch</th><th>Status</th><th>Priority</th><th>Due</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.UrgentSamples)
+                {
+                    <tr>
+                        <td><a asp-controller="Samples" asp-action="Details" asp-route-id="@s.Id">@s.SampleNumber</a></td>
+                        <td>@s.Product.Name</td>
+                        <td>@s.BatchNumber</td>
+                        <td><span class="badge badge-@s.Status.ToString().ToLowerInvariant()">@s.Status</span></td>
+                        <td>@s.Priority</td>
+                        <td>@s.DueDate?.ToString("dd-MMM-yyyy")</td>
+                    </tr>
+                }
+                @if (Model.UrgentSamples.Count == 0)
+                {
+                    <tr><td colspan="6" class="muted">No urgent samples.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
